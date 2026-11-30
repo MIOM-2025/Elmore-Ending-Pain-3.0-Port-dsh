@@ -43,6 +43,9 @@ GATE = """<script>
       var id = list[i] && list[i].id;
       if (!id) continue;
       var p = decodeURIComponent(id);
+      // only pictures, fonts and text go to the memory disk; audio and video are
+      // fetched on demand, otherwise the first boot has to pull over a thousand files
+      if (!/\.(png|jpe?g|gif|webp|ttf|otf|woff2?|txt|json|xml|hx|frag|vert)$/i.test(p)) continue;
       if (!seen[p]) { seen[p] = 1; paths.push(p); }
     }
     var total = paths.length, done = 0, idx = 0, failed = 0;
