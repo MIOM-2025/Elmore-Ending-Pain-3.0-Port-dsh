@@ -7,8 +7,16 @@ import lime.text.Font;
 import lime.utils.Bytes;
 
 #if MOD_SUPPORT
+#if sys
 import sys.FileStat;
+#else
+import funkin.backend.utils.stubs.FileStat;
+#end
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 
 using StringTools;

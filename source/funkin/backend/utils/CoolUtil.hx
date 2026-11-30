@@ -9,7 +9,11 @@ import openfl.display.BitmapData;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
 #if sys
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 import flixel.text.FlxText;
 import funkin.backend.utils.XMLUtil.TextFormat;

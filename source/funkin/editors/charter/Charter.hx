@@ -21,7 +21,11 @@ import funkin.editors.ui.UIState;
 import funkin.editors.ui.UITopMenu.UITopMenuButton;
 import haxe.Json;
 #if sys
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 import flixel.util.FlxColor;
 

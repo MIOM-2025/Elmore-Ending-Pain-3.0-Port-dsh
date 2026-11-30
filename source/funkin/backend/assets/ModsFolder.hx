@@ -10,7 +10,11 @@ import openfl.utils.AssetManifest;
 
 using StringTools;
 #if MOD_SUPPORT
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 
 

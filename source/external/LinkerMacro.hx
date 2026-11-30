@@ -4,7 +4,11 @@ import haxe.io.Path;
 import haxe.macro.Expr;
 import haxe.macro.Context;
 import haxe.xml.Printer;
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 
 class LinkerMacro
 {

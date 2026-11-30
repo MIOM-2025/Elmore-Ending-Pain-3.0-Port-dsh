@@ -7,7 +7,11 @@ import haxe.Json;
 import haxe.io.Path;
 
 #if sys
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 
 using StringTools;

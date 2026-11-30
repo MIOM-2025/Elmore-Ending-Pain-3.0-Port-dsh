@@ -13,8 +13,16 @@ import flixel.ui.FlxBar.FlxBarFillDirection;
 import lime.system.ThreadPool;
 
 #if sys
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 
 using StringTools;

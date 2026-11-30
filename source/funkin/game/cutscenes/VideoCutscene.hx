@@ -10,7 +10,11 @@ import haxe.io.FPHelper;
 import haxe.io.Path;
 import haxe.xml.Access;
 #if sys
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
 #end
 #if VIDEO_CUTSCENES
 import hxvlc.flixel.FlxVideoSprite;

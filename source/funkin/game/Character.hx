@@ -1,6 +1,14 @@
 package funkin.game;
 
+#if sys
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 import flixel.util.FlxSpriteUtil;
 import openfl.display.Graphics;
 import flixel.util.typeLimit.OneOfTwo;

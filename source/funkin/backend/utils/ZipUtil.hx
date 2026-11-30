@@ -15,9 +15,21 @@ import haxe.zip.Compress;
 import haxe.zip.Tools;
 import haxe.zip.Uncompress;
 import haxe.zip.Writer;
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
+#if sys
 import sys.thread.Thread;
+#else
+import funkin.backend.utils.stubs.Thread;
+#end
 
 using StringTools;
 

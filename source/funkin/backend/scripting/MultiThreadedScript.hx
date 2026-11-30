@@ -1,7 +1,11 @@
 package funkin.backend.scripting;
 
 #if ALLOW_MULTITHREADING
+#if sys
 import sys.thread.Thread;
+#else
+import funkin.backend.utils.stubs.Thread;
+#end
 #end
 
 import hscript.IHScriptCustomBehaviour;

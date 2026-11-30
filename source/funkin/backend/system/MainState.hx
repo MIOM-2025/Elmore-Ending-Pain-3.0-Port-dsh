@@ -1,7 +1,11 @@
 package funkin.backend.system;
 
 #if MOD_SUPPORT
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 #end
 import flixel.FlxState;
 #if mobile

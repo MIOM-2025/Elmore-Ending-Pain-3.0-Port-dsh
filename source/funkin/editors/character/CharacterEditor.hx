@@ -17,8 +17,16 @@ import funkin.game.Character;
 import haxe.xml.Access;
 import haxe.xml.Printer;
 import funkin.editors.ui.UIImageExplorer.ImageSaveData;
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
 
 class CharacterEditor extends UIState {
 	static var __character:String;

@@ -6,7 +6,11 @@ import lime.system.System as LimeSystem;
 import mobile.funkin.backend.system.MobileControlSelectSubState;
 #end
 #if sys
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
 #end
 
 class MobileOptions extends TreeMenuScreen

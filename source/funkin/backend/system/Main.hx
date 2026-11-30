@@ -1,7 +1,15 @@
 package funkin.backend.system;
 
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
+#if sys
 import sys.FileSystem;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+#end
 import flixel.addons.transition.FlxTransitionSprite.GraphicTransTileDiamond;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.addons.transition.TransitionData;
@@ -24,7 +32,11 @@ import openfl.utils.AssetLibrary;
 import lime.system.System as LimeSystem;
 
 #if ALLOW_MULTITHREADING
+#if sys
 import sys.thread.Thread;
+#else
+import funkin.backend.utils.stubs.Thread;
+#end
 #end
 
 class Main extends Sprite

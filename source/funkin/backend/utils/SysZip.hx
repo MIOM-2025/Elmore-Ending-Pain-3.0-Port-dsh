@@ -5,7 +5,11 @@ import haxe.io.Input;
 import haxe.zip.Entry;
 import haxe.zip.InflateImpl;
 import haxe.zip.Reader;
+#if sys
 import sys.io.File;
+#else
+import funkin.backend.utils.stubs.File;
+#end
 import sys.io.FileInput;
 
 /**

@@ -11,7 +11,11 @@ import lime.media.vorbis.VorbisFile;
 #end
 
 #if (target.threaded)
+#if sys
 import sys.thread.Mutex;
+#else
+import funkin.backend.utils.stubs.Mutex;
+#end
 #end
 
 typedef AudioAnalyzerCallback = Int->Int->Void;
