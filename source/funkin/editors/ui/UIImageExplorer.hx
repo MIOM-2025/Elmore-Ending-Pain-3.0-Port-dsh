@@ -68,7 +68,11 @@ class UIImageExplorer extends UIFileExplorer {
 		directoryBG.members.push(directoryTextBox);
 
 		if (image != null) {
+			#if sys
 			var fullImagePath:String = '${Path.normalize(Sys.getCwd())}/${Paths.image(image)}'.replace('/', '\\');
+			#else
+			var fullImagePath:String = Paths.image(image);
+			#end
 			var noExt = Path.withoutExtension(fullImagePath);
 			if (FileSystem.exists('$noExt\\spritemap1.png'))
 				fullImagePath = '$noExt\\spritemap1.png';

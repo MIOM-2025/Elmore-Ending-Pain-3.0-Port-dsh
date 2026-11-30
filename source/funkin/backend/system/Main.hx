@@ -73,7 +73,9 @@ class Main extends Sprite
 
 	public static function preInit() {
 		funkin.backend.utils.NativeAPI.registerAsDPICompatible();
+		#if sys
 		funkin.backend.system.CommandLineHandler.parseCommandLine(Sys.args());
+		#end
 		funkin.backend.system.Main.fixWorkingDirectory();
 	}
 
