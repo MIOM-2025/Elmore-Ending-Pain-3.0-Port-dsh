@@ -5,6 +5,7 @@ import lime.media.AudioSource;
 import lime.media.AudioManager;
 
 @:access(lime.media.AudioBuffer)
+@:access(lime.media.AudioSource)
 class HTML5AudioSource
 {
 	private var completed:Bool;
@@ -12,6 +13,7 @@ class HTML5AudioSource
 	private var id:Int;
 	private var length:Null<Float>;
 	private var loops:Int;
+	private var __cneLoopTime:Float = 0;
 	private var parent:AudioSource;
 	private var playing:Bool;
 	private var position:Vector4;
@@ -101,7 +103,7 @@ class HTML5AudioSource
 		{
 			loops--;
 			stop();
-			if (loopTime != null && loopTime > 0) setCurrentTime(loopTime);
+			if (__cneLoopTime > 0) setCurrentTime(__cneLoopTime);
 			play();
 			parent.onLoop.dispatch();
 			return;
@@ -223,11 +225,11 @@ class HTML5AudioSource
 	}
 
 	public function getLoopTime():Float {
-		return loopTime;
+		return __cneLoopTime;
 	}
 
 	public function setLoopTime(value:Float):Float {
-		return loopTime = value;
+		return __cneLoopTime = value;
 	}
 
 	public function getPitch():Float

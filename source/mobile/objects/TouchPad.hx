@@ -8,6 +8,13 @@ import flixel.group.FlxSpriteGroup;
 import flixel.util.FlxSignal.FlxTypedSignal;
 import openfl.display.BitmapData;
 import openfl.utils.Assets;
+#if sys
+import sys.FileSystem;
+import sys.io.File;
+#else
+import funkin.backend.utils.stubs.FileSystem;
+import funkin.backend.utils.stubs.File;
+#end
 
 /**
  * ...

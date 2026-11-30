@@ -212,10 +212,10 @@ class UIImageExplorer extends UIFileExplorer {
 				size += info.size;
 
 				spritemapPath = spritemapPath.replace('/', '\\');
-				imageFiles.set(Path.withoutDirectory(spritemapPath), sys.io.File.getBytes(spritemapPath));
+				imageFiles.set(Path.withoutDirectory(spritemapPath), __cneGetBytes(spritemapPath));
 			}
 
-			file = cast sys.io.File.getBytes(filePath = spritemapPath);
+			file = cast __cneGetBytes(filePath = spritemapPath);
 			image = BitmapData.fromBytes(file).crop();
 
 		} else {
@@ -389,4 +389,10 @@ class UIImageExplorer extends UIFileExplorer {
 		maxSize.put();
 		super.destroy();
 	}
+
+	#if sys
+	static inline function __cneGetBytes(p:String):Bytes return sys.io.File.getBytes(p);
+	#else
+	static inline function __cneGetBytes(p:String):Bytes return funkin.backend.utils.stubs.File.getBytes(p);
+	#end
 }
