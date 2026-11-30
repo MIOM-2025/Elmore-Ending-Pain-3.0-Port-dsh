@@ -2,7 +2,9 @@ package funkin.backend.utils;
 
 import flixel.sound.FlxSound;
 import lime.media.AudioBuffer;
+#if !html5
 import lime.utils.ArrayBufferView.ArrayBufferIO;
+#end
 import lime.utils.ArrayBuffer;
 
 #if (lime_cffi && lime_vorbis)
@@ -11,11 +13,7 @@ import lime.media.vorbis.VorbisFile;
 #end
 
 #if (target.threaded)
-#if sys
 import sys.thread.Mutex;
-#else
-import funkin.backend.utils.stubs.Mutex;
-#end
 #end
 
 typedef AudioAnalyzerCallback = Int->Int->Void;
@@ -36,6 +34,11 @@ final class AudioAnalyzer {
 	 * @return Byte from the audio buffer with specified position.
 	 */
 	public static function getByte(buffer:ArrayBuffer, position:Int, wordSize:Int):Int {
+		#if html5
+		// lime resolves ArrayBufferView to js.lib.ArrayBufferView on this target, so the
+		// ArrayBufferIO helpers are not reachable. Waveform analysis is not used on web.
+		return 0;
+		#else
 		if (wordSize == 2) return inline ArrayBufferIO.getInt16(buffer, position);
 		else if (wordSize == 3) {
 			var b = inline ArrayBufferIO.getUint16(buffer, position) | (buffer.get(position + 2) << 16);
@@ -44,6 +47,7 @@ final class AudioAnalyzer {
 		}
 		else if (wordSize == 4) return inline ArrayBufferIO.getInt32(buffer, position);
 		else return inline ArrayBufferIO.getUint8(buffer, position) - 128;
+		#end
 	}
 
 	/**
@@ -100,9 +104,9 @@ final class AudioAnalyzer {
 	static var __twiddleImags:Array<Array<Float>> = [];
 	static var __freqReals:Array<Array<Float>> = [];
 	static var __freqImags:Array<Array<Float>> = [];
+	static var __freqCalculating:Int = 0;
 	#if (target.threaded)
 	static var __mutex:Mutex = new Mutex();
-	static var __freqCalculating:Int = 0;
 	#end
 
 	/**
@@ -454,6 +458,11 @@ final class AudioAnalyzer {
 		#end
 	}
 
+	#if html5
+	function __readData(startPos:Float, endPos:Float, callback:AudioAnalyzerCallback) {
+		return;
+	}
+	#else
 	inline function __readData(startPos:Float, endPos:Float, callback:AudioAnalyzerCallback) {
 		var pos = Math.floor(startPos * __toBits), end = Math.min(Math.floor(endPos * __toBits), buffer.data.buffer.length), c = 0;
 		pos -= pos % __sampleSize;
@@ -465,6 +474,7 @@ final class AudioAnalyzer {
 			pos += __wordSize;
 		}
 	}
+	#end
 
 	#if lime_cffi
 	inline function __canReadStream():Bool

@@ -1,5 +1,9 @@
 package funkin.backend.utils;
 
+#if !sys
+import funkin.backend.utils.stubs.Sys;
+#end
+
 #if cpp
 import cpp.Float64;
 #end
@@ -9,11 +13,9 @@ import openfl.display.BitmapData;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
 #if sys
-#if sys
 import sys.FileSystem;
 #else
 import funkin.backend.utils.stubs.FileSystem;
-#end
 #end
 import flixel.text.FlxText;
 import funkin.backend.utils.XMLUtil.TextFormat;
@@ -59,9 +61,6 @@ using StringTools;
  * Various utilities, that have no specific Util class.
 **/
 @:allow(funkin.game.PlayState)
-#if cpp
-@:cppFileCode('#include <thread>')
-#end
 final class CoolUtil
 {
 	/**
@@ -1225,9 +1224,11 @@ final class CoolUtil
 	 * @return Bool 
 	 */
 	public static function imageHasFrameData(path:String):String {
+		#if sys
 		if (FileSystem.exists(Path.withExtension(path, "xml"))) return "xml";
 		if (FileSystem.exists(Path.withExtension(path, "txt"))) return "txt";
 		if (FileSystem.exists(Path.withExtension(path, "json"))) return "json";
+		#end
 
 		return null;
 	}
@@ -1441,16 +1442,6 @@ final class CoolUtil
 		var fromProperty = CoolUtil.parseProperty(fromTarget, fields);
 
 		return toProperty.setValue(fromProperty.getValue());
-	}
-	
-	#if cpp
-	@:functionCode('
-		return std::thread::hardware_concurrency();
-	')
-	#end
-	public static function getCPUThreadsCount():Int
-	{
-		return 1;
 	}
 }
 

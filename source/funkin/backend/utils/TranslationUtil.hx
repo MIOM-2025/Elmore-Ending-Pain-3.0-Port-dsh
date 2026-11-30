@@ -254,7 +254,19 @@ final class TranslationUtil
 
 		// todo make it load the default languages in a second string map
 
-		for(mod in ModsFolder.getLoadedModsLibs(true)) for(file in mod.getFiles("assets/" + mainPath).sortAlphabetically().map((v)->'$mainPath/$v')) {
+		var files:Array<String> = [];
+		#if MOD_SUPPORT
+		for(mod in ModsFolder.getLoadedModsLibs(true))
+			for(f in mod.getFiles("assets/" + mainPath))
+				files.push('$mainPath/$f');
+		#else
+		// the browser has no filesystem, so the asset table stands in for one
+		for(f in Paths.assetsTree.getFiles("assets/" + mainPath))
+			files.push('$mainPath/$f');
+		#end
+		files.sort(Reflect.compare);
+
+		for(file in files) {
 			if(Path.extension(file).toLowerCase() != "xml") continue;
 
 			// Parse the XML
