@@ -130,6 +130,14 @@ jobs:
         continue-on-error: true
         run: python3 .github/scripts/patch_lime_image.py
 
+      - name: Fetch assets from the upstream port
+        run: |
+          git clone --depth 1 https://github.com/MIOM-2025/Elmore-Ending-Pain-3.0-Port.git /tmp/eep-upstream
+          rsync -a /tmp/eep-upstream/assets/ ./assets/ || true
+          rsync -a /tmp/eep-upstream/mods/ ./mods/ || true
+          rsync -a /tmp/eep-upstream/art/ ./art/ || true
+          du -sh assets mods 2>/dev/null || true
+
       - name: Build HTML5
         run: haxelib run lime build html5
 
