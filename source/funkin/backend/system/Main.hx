@@ -166,7 +166,22 @@ class Main extends Sprite
 		var lib = new AssetLibrary();
 		@:privateAccess
 		lib.__proxy = Paths.assetsTree;
+
+		#if web
+		// openfl already parsed the manifest into a real library registered as
+		// "default"; unregistering it would wipe every entry, so swap the pointer
+		var __map = @:privateAccess lime.utils.Assets.libraries;
+		var __realLib:Dynamic = __map.get('default');
+		if (__realLib != null && __realLib != lib) {
+			var __arr:Dynamic = Reflect.field(Paths.assetsTree, "libraries");
+			if (__arr != null) __arr.unshift(__realLib);
+			__map.set('default', lib);
+		} else {
+			Assets.registerLibrary('default', lib);
+		}
+		#else
 		Assets.registerLibrary('default', lib);
+		#end
 
 		funkin.options.PlayerSettings.init();
 		Options.load();
