@@ -27,8 +27,6 @@ GATE = """<script>
   // every asset is pulled into an in-memory disk once; the engine then loads
   // from these blob urls (or the warmed browser cache) instead of the network
   window.__CNE_FS_MAP = window.__CNE_FS_MAP || {};
-  window.__CNE_FS_TEXT = window.__CNE_FS_TEXT || {};
-  window.__CNE_FS_IMAGES = window.__CNE_FS_IMAGES || {};
   window.__CNE_FS_url = function (path) {
     if (!path) return null;
     var k = String(path).replace(/^\.\//, '');
@@ -43,55 +41,29 @@ GATE = """<script>
       var id = list[i] && list[i].id;
       if (!id) continue;
       var p = decodeURIComponent(id);
-      // only pictures, fonts and text go to the memory disk; audio and video are
-      // fetched on demand, otherwise the first boot has to pull over a thousand files
-      if (!/\.(png|jpe?g|gif|webp|ttf|otf|woff2?|txt|json|xml|hx|frag|vert)$/i.test(p)) continue;
       if (!seen[p]) { seen[p] = 1; paths.push(p); }
     }
     var total = paths.length, done = 0, idx = 0, failed = 0;
-    // the gate downloads into the browser's own cache so a second visit is local
-    var store = (typeof caches !== 'undefined' && window.isSecureContext) ? caches.open('cne-eep-v1').catch(function () { return null; }) : Promise.resolve(null);
-
-    function loadOne(url, cache) {
-      if (cache) {
-        return cache.match(url).then(function (hit) {
-          if (hit) return hit.blob();
-          return fetch(url).then(function (r) {
-            if (!r.ok) throw 0;
-            cache.put(url, r.clone());
-            return r.blob();
-          });
-        });
-      }
-      return fetch(url).then(function (r) {
+    function next() {
+      if (idx >= total) return Promise.resolve();
+      var p = paths[idx++];
+      if (window.__CNE_FS_MAP[p]) { done++; if (onProgress) onProgress(done, total, failed); return next(); }
+      return fetch('./' + p).then(function (r) {
         if (!r.ok) throw 0;
         return r.blob();
+      }).then(function (b) {
+        window.__CNE_FS_MAP[p] = URL.createObjectURL(b);
+      }).catch(function () {
+        failed++;
+      }).then(function () {
+        done++;
+        if (onProgress) onProgress(done, total, failed);
+        return next();
       });
     }
-
-    return store.then(function (cache) {
-      function next() {
-        if (idx >= total) return Promise.resolve();
-        var p = paths[idx++], url = './' + p;
-        if (window.__CNE_FS_MAP[p]) { done++; if (onProgress) onProgress(done, total, failed); return next(); }
-        return loadOne(url, cache).then(function (b) {
-          window.__CNE_FS_MAP[p] = URL.createObjectURL(b);
-          // text can be read once now and handed out synchronously later
-          if (/\.(txt|json|xml|hx)$/i.test(p)) {
-            return b.text().then(function (t) { window.__CNE_FS_TEXT[p] = t; });
-          }
-        }).catch(function () {
-          failed++;
-        }).then(function () {
-          done++;
-          if (onProgress) onProgress(done, total, failed);
-          return next();
-        });
-      }
-      var ws = [];
-      for (var w = 0; w < 6; w++) ws.push(next());
-      return Promise.all(ws).then(function () { return failed; });
-    });
+    var ws = [];
+    for (var w = 0; w < 6; w++) ws.push(next());
+    return Promise.all(ws).then(function () { return failed; });
   };
 
   window.__cneStart = function () {
@@ -104,9 +76,9 @@ GATE = """<script>
     }
     if (!gate || !window.__CNE_FS_prepareAll) { finish(); return; }
     var label = gate.querySelector('div');
-    if (label) label.textContent = '正在准备资源 0 / 0';
+    if (label) label.textContent = '正在载入资源 0 / 0';
     window.__CNE_FS_prepareAll(function (done, total, failed) {
-      if (label) label.textContent = '正在准备资源 ' + done + ' / ' + total + (failed ? '  失败 ' + failed : '');
+      if (label) label.textContent = '正在载入资源 ' + done + ' / ' + total + (failed ? '  失败 ' + failed : '');
     }).then(finish, finish);
   };
 
