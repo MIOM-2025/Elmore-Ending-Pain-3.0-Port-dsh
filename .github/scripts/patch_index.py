@@ -51,7 +51,12 @@ GATE = """<script>
       if (idx >= total) return Promise.resolve();
       var p = paths[idx++];
       if (window.__CNE_FS_MAP[p]) { done++; if (onProgress) onProgress(done, total, failed); return next(); }
-      return fetch('./' + p).then(function (r) {
+      // a hung request used to stall all six workers forever, so give each file
+      // its own deadline and move on when it expires
+      var timeout = new Promise(function (_, reject) {
+        setTimeout(function () { reject(0); }, 8000);
+      });
+      return Promise.race([fetch('./' + p), timeout]).then(function (r) {
         if (!r.ok) throw 0;
         return r.blob();
       }).then(function (b) {
