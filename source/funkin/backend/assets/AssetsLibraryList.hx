@@ -39,28 +39,60 @@ class AssetsLibraryList extends AssetLibrary {
 		return lib;
 	}
 	public function existsSpecific(id:String, type:String, source:AssetSource = BOTH) {
-		if (!id.startsWith("assets/") && existsSpecific('assets/$id', type, source))
-			return true;
+		if (id == null) return false;
+
+		// the table keys assets by their manifest id (assets%2F...), while callers
+		// ask with plain paths, so every spelling the table might use is tried
+		var variants:Array<String> = [id];
+		if (!id.startsWith("assets/")) variants.push('assets/$id');
+		var escaped = id.split("/").join("%2F");
+		if (escaped != id) {
+			variants.push(escaped);
+			if (!id.startsWith("assets/")) variants.push('assets/$escaped');
+		}
+		var decoded = StringTools.urlDecode(id);
+		if (decoded != id) variants.push(decoded);
+
 		for(k=>l in libraries) {
 			if (shouldSkipLib(l, source)) continue;
-			if (l.exists(id, type)) {
-				return true;
-			}
+			for (v in variants)
+				if (l.exists(v, type) || l.exists(v, null))
+					return true;
 		}
 		return false;
 	}
 	public override inline function exists(id:String, type:String):Bool
 		return existsSpecific(id, type, BOTH);
 
+	/**
+		Looks a path up under every spelling the table might use. Callers build plain
+		paths such as songs/x/song/Inst.ogg, while the table keys them as they were
+		written into the manifest (assets/songs/x/..., sometimes url escaped), so a
+		single exact lookup finds nothing and every sound ends up null.
+	**/
 	public function getSpecificPath(id:String, source:AssetSource = BOTH) {
+		if (id == null) return null;
+
+		var variants:Array<String> = [id];
+		if (!id.startsWith("assets/")) variants.push('assets/$id');
+		var escaped = id.split("/").join("%2F");
+		if (escaped != id) {
+			variants.push(escaped);
+			if (!id.startsWith("assets/")) variants.push('assets/$escaped');
+		}
+		var decoded = StringTools.urlDecode(id);
+		if (decoded != id) variants.push(decoded);
+
 		for(k=>e in libraries) {
 			if (shouldSkipLib(e, source)) continue;
 
-			@:privateAccess
-			if (e.exists(id, e.types.get(id))) {
-				var path = e.getPath(id);
-				if (path != null)
-					return path;
+			for (v in variants) {
+				@:privateAccess
+				if (e.exists(v, e.types.get(v))) {
+					var path = e.getPath(v);
+					if (path != null)
+						return path;
+				}
 			}
 		}
 		return null;
@@ -83,6 +115,9 @@ class AssetsLibraryList extends AssetLibrary {
 				for(e in lib.getFiles(folder))
 					content.pushOnce(e);
 			}
+			#elseif web
+			for (e in __cneList(l, folder, true))
+				content.pushOnce(e);
 			#end
 		}
 		return content;
@@ -102,10 +137,88 @@ class AssetsLibraryList extends AssetLibrary {
 				for(e in lib.getFolders(folder))
 					content.pushOnce(e);
 			}
+			#elseif web
+			for (e in __cneList(l, folder, false))
+				content.pushOnce(e);
 			#end
 		}
 		return content;
 	}
+
+	#if web
+	/**
+		Browsers cannot list a directory, which is how folder contents are normally
+		discovered. The asset library already carries a table of every id it knows
+		about, so the directory structure is derived from that table instead of
+		from the filesystem.
+	**/
+	@:noCompletion private function __cneList(l:Dynamic, folder:String, files:Bool):Array<String>
+	{
+		var out:Array<String> = [];
+		if (l == null || folder == null) return out;
+
+		// ids in the table are url escaped and keep the "assets/" prefix, while
+		// callers pass a plain path, so both are normalised before comparing
+		var prefixes:Array<String> = [];
+		var bare = StringTools.urlDecode(folder);
+		if (bare.substr(0, 7) == "assets/") bare = bare.substr(7);
+		prefixes.push(bare);
+		if (bare != folder)
+			prefixes.push(StringTools.urlDecode(folder));
+		else
+			prefixes.push("assets/" + bare);
+
+		for (i in 0...prefixes.length)
+		{
+			var prefix = prefixes[i];
+			if (prefix.length > 0 && prefix.charAt(prefix.length - 1) != '/')
+				prefix += '/';
+			prefixes[i] = prefix;
+		}
+
+		// the debug info panel walks the tree while the game boots; an exception
+		// there would take the whole panel down with it
+		var ids:Null<Array<String>> = null;
+		try
+		{
+			ids = cast l.list(null);
+		}
+		catch (e:Dynamic)
+		{
+			return out;
+		}
+		if (ids == null) return out;
+
+		for (id in ids)
+		{
+			if (id == null) continue;
+			var decoded = StringTools.urlDecode(id);
+
+			var rest:Null<String> = null;
+			for (prefix in prefixes)
+			{
+				if (decoded.length > prefix.length && decoded.substr(0, prefix.length) == prefix)
+				{
+					rest = decoded.substr(prefix.length);
+					break;
+				}
+			}
+			if (rest == null) continue;
+
+			var slash = rest.indexOf('/');
+
+			if (files)
+			{
+				if (slash < 0) out.pushOnce(rest);
+			}
+			else if (slash >= 0)
+			{
+				out.pushOnce(rest.substr(0, slash));
+			}
+		}
+		return out;
+	}
+	#end
 
 	public function getSpecificAsset(id:String, type:String, source:AssetSource = BOTH):Dynamic {
 		try {
@@ -155,13 +268,13 @@ class AssetsLibraryList extends AssetLibrary {
 		Logs.infos("Used cne test / cne build. Switching into source assets.");
 
 		#if MOD_SUPPORT
-		ModsFolder.modsPath = '${Main.pathBack}mods/';
-		ModsFolder.addonsPath = '${Main.pathBack}addons/';
+		ModsFolder.modsPath = './${Main.pathBack}mods/';
+		ModsFolder.addonsPath = './${Main.pathBack}addons/';
 		#end
 
-		__defaultLibraries.push(ModsFolder.loadLibraryFromFolder('assets', '${Main.pathBack}assets/', true, SOURCE));
+		__defaultLibraries.push(ModsFolder.loadLibraryFromFolder('assets', './${Main.pathBack}assets/', true, SOURCE));
 		#elseif USE_ADAPTED_ASSETS
-		__defaultLibraries.push(ModsFolder.loadLibraryFromFolder('assets', #if mobile StorageUtil.getStorageDirectory(true) + #end 'assets/', true, SOURCE));
+		__defaultLibraries.push(ModsFolder.loadLibraryFromFolder('assets', './assets/', true, SOURCE));
 		#end
 		for (d in __defaultLibraries) addLibrary(d);
 	}
@@ -206,22 +319,5 @@ class AssetsLibraryList extends AssetLibrary {
 			if (al.__proxy != null) l = al.__proxy;
 		}
 		return l;
-	}
-	
-	override public function list(type:String):Array<String>
-	{
-		var items = [];
-
-		for (library in libraries)
-		{
-			var libraryItems = library.list(type);
-
-			if (libraryItems != null)
-			{
-				items = items.concat(libraryItems);
-			}
-		}
-
-		return items;
 	}
 }
