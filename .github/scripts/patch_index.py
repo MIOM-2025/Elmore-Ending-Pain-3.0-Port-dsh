@@ -102,8 +102,12 @@ GATE = """<script>
       if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
       if (window.__cneEmbed) window.__cneEmbed();
     }
-    // lime preloads the manifest itself; the page only hands over
-    finish();
+    if (!gate || !window.__CNE_FS_prepareAll) { finish(); return; }
+    var label = gate.querySelector('div');
+    if (label) label.textContent = '正在准备资源 0 / 0';
+    window.__CNE_FS_prepareAll(function (done, total, failed) {
+      if (label) label.textContent = '正在准备资源 ' + done + ' / ' + total + (failed ? '  失败 ' + failed : '');
+    }).then(finish, finish);
   };
 
   document.addEventListener('pointerdown', window.__cneStart, true);
