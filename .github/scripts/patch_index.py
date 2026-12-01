@@ -50,7 +50,7 @@ GATE = """<script>
     }
     var total = paths.length, done = 0, idx = 0, failed = 0;
     // the gate downloads into the browser's own cache so a second visit is local
-    var store = (typeof caches !== 'undefined') ? caches.open('cne-eep-v1') : Promise.resolve(null);
+    var store = (typeof caches !== 'undefined' && window.isSecureContext) ? caches.open('cne-eep-v1').catch(function () { return null; }) : Promise.resolve(null);
 
     function loadOne(url, cache) {
       if (cache) {
