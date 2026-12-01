@@ -104,7 +104,7 @@ GATE = """<script>
     }
     if (!gate || !window.__CNE_FS_prepareAll) { finish(); return; }
     var label = gate.querySelector('div');
-    if (label) label.textContent = '正在下载资源 0 / 0';
+    if (label) label.textContent = '正在准备资源 0 / 0（首次较慢，之后会走本地缓存）';
     window.__CNE_FS_prepareAll(function (done, total, failed) {
       if (label) label.textContent = '正在下载资源 ' + done + ' / ' + total + (failed ? '  失败 ' + failed : '');
     }).then(finish, finish);

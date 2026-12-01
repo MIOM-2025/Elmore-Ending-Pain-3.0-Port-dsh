@@ -150,7 +150,7 @@
 	<set name="BUILD_DIR" value="export/release-32bit" if="32bit" unless="debug" />
 	<set name="BUILD_DIR" value="latest/" if="beta" />
 
-	<source name="source" />	<define name="PRELOAD_ALL" unless="web" />
+	<source name="source" />	<define name="PRELOAD_ALL" />
 	<define name="NO_PRELOAD_ALL" unless="PRELOAD_ALL"/>
 
 	<library name="assets"    preload="true"  if="PRELOAD_ALL"/>
