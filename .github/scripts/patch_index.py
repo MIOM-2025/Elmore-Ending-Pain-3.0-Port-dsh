@@ -49,11 +49,20 @@ GATE = """<script>
       if (!seen[p]) { seen[p] = 1; paths.push(p); }
     }
     var total = paths.length, done = 0, idx = 0, failed = 0;
-    var store = Promise.resolve(null);
+    // the gate downloads into the browser's own cache so a second visit is local
+    var store = (typeof caches !== 'undefined') ? caches.open('cne-eep-v1') : Promise.resolve(null);
 
-    // plain fetch into memory blobs: a cache.match per file made the first boot
-    // crawl through 990 disk lookups, which is exactly what felt like a freeze
-    function loadOne(url) {
+    function loadOne(url, cache) {
+      if (cache) {
+        return cache.match(url).then(function (hit) {
+          if (hit) return hit.blob();
+          return fetch(url).then(function (r) {
+            if (!r.ok) throw 0;
+            cache.put(url, r.clone());
+            return r.blob();
+          });
+        });
+      }
       return fetch(url).then(function (r) {
         if (!r.ok) throw 0;
         return r.blob();
@@ -65,7 +74,7 @@ GATE = """<script>
         if (idx >= total) return Promise.resolve();
         var p = paths[idx++], url = './' + p;
         if (window.__CNE_FS_MAP[p]) { done++; if (onProgress) onProgress(done, total, failed); return next(); }
-        return loadOne(url).then(function (b) {
+        return loadOne(url, cache).then(function (b) {
           window.__CNE_FS_MAP[p] = URL.createObjectURL(b);
           // text can be read once now and handed out synchronously later
           if (/\.(txt|json|xml|hx)$/i.test(p)) {
@@ -93,8 +102,12 @@ GATE = """<script>
       if (gate && gate.parentNode) gate.parentNode.removeChild(gate);
       if (window.__cneEmbed) window.__cneEmbed();
     }
-    // official preload: lime loads the manifest itself, the page only hands over
-    finish();
+    if (!gate || !window.__CNE_FS_prepareAll) { finish(); return; }
+    var label = gate.querySelector('div');
+    if (label) label.textContent = '正在下载资源 0 / 0';
+    window.__CNE_FS_prepareAll(function (done, total, failed) {
+      if (label) label.textContent = '正在下载资源 ' + done + ' / ' + total + (failed ? '  失败 ' + failed : '');
+    }).then(finish, finish);
   };
 
   document.addEventListener('pointerdown', window.__cneStart, true);
