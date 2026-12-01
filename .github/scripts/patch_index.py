@@ -41,6 +41,9 @@ GATE = """<script>
       var id = list[i] && list[i].id;
       if (!id) continue;
       var p = decodeURIComponent(id);
+      // pictures, fonts and text only: creating a blob URL for over a thousand
+      // audio and video files is what stalls the first boot
+      if (!/\.(png|jpe?g|gif|webp|ttf|otf|woff2?|txt|json|xml|hx|frag|vert)$/i.test(p)) continue;
       if (!seen[p]) { seen[p] = 1; paths.push(p); }
     }
     var total = paths.length, done = 0, idx = 0, failed = 0;
